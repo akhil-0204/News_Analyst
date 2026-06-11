@@ -1,0 +1,19 @@
+sectors:
+  - technology
+  - finance
+  - energy
+  - healthcare
+
+sources:
+  - name: Reuters Business
+    kind: rss
+    url: https://feeds.reuters.com/reuters/businessNews
+    sectors: [finance, technology]
+  - name: CNBC Top News
+    kind: rss
+    url: https://www.cnbc.com/id/100003114/device/rss/rss.html
+    sectors: [finance, technology, energy, healthcare]
+  - name: NewsAPI Business
+    kind: newsapi
+    url: https://newsapi.org/v2/top-headlines?category=business&language=en
+    sectors: [finance]

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>News Analyst</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/styles.css') }}">
+  </head>
+  <body>
+    <div class="shell">
+      <aside>
+        <div class="brand">News Analyst</div>
+        <div class="metric">
+          <span>Tracked sources</span>
+          <strong>{{ sources|length }}</strong>
+        </div>
+        <div class="metric">
+          <span>Recent articles</span>
+          <strong>{{ articles|length }}</strong>
+        </div>
+        <div class="metric">
+          <span>Watchlists</span>
+          <strong>{{ watchlists|length }}</strong>
+        </div>
+        <div class="metric">
+          <span>Sentiment mix</span>
+          <strong>{{ sentiment_counts.positive }}/{{ sentiment_counts.neutral }}/{{ sentiment_counts.negative }}</strong>
+        </div>
+      </aside>
+      <main>
+        <div class="topbar">
+          <div>
+            <h1>Analyst Intelligence Feed</h1>
+            <p>Sector news, cited impact analysis, sentiment, and daily briefings.</p>
+          </div>
+          <div class="actions">
+            <button data-action="/admin/ingest" title="Run ingestion and analysis">Refresh</button>
+            <button data-action="/admin/briefings" title="Generate daily briefing">Briefing</button>
+          </div>
+        </div>
+        <div class="grid">
+          <section>
+            <h2>Latest Articles</h2>
+            {% for article in articles %}
+              <article class="article">
+                <div class="meta">
+                  <span class="pill">{{ article.sector }}</span>
+                  <span>{{ article.source.name }}</span>
+                  {% if article.analysis %}
+                    <span class="{{ article.analysis.sentiment }}">{{ article.analysis.sentiment }}</span>
+                  {% endif %}
+                </div>
+                <h3><a href="/articles/{{ article.id }}">{{ article.title }}</a></h3>
+                {% if article.analysis %}
+                  <p>{{ article.analysis.summary }}</p>
+                  <p>{{ article.analysis.impact_analysis }}</p>
+                {% else %}
+                  <p>{{ article.content[:220] }}</p>
+                {% endif %}
+                <div class="meta">
+                  <a href="{{ article.canonical_url }}">Source</a>
+                  <span>{{ article.entities }}</span>
+                </div>
+              </article>
+            {% else %}
+              <p>No articles yet. Use Refresh after adding or seeding sources.</p>
+            {% endfor %}
+          </section>
+          <div>
+            <section>
+              <h2>Daily Briefing</h2>
+              {% if briefing %}
+                <p><strong>{{ briefing.title }}</strong></p>
+                <p class="briefing">{{ briefing.transcript }}</p>
+                {% if briefing.audio_path %}
+                  <a class="button secondary" href="/briefings/{{ briefing.id }}/audio">Audio</a>
+                {% endif %}
+              {% else %}
+                <p>No briefing has been generated yet.</p>
+              {% endif %}
+            </section>
+            <section>
+              <h2>Sources</h2>
+              <div class="list">
+                {% for source in sources %}
+                  <div>
+                    <strong>{{ source.name }}</strong>
+                    <p>{{ source.kind }} · {{ source.sectors }}</p>
+                  </div>
+                {% else %}
+                  <p>No sources configured.</p>
+                {% endfor %}
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script>
+      document.querySelectorAll("[data-action]").forEach((button) => {
+        button.addEventListener("click", async () => {
+          button.disabled = true;
+          await fetch(button.dataset.action, { method: "POST" });
+          window.location.reload();
+        });
+      });
+    </script>
+  </body>
+</html>
